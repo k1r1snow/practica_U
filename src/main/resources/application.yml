@@ -1,0 +1,46 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: service-monitor
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/service_monitor}
+    username: ${DB_USERNAME:monitor_user}
+    password: ${DB_PASSWORD:monitor_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+monitor:
+  scheduler:
+    # Default: every minute at second 0 (Spring 6-field cron: sec min hour day month weekday)
+    cron: ${MONITOR_CRON:0 * * * * *}
+  security:
+    jwt-secret: ${JWT_SECRET:ServiceMonitorSuperSecretKeyForJwtSigning2026NsuemPractice!!}
+    jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  seed:
+    admin-username: ${ADMIN_USERNAME:admin}
+    admin-password: ${ADMIN_PASSWORD:admin123}
+    user-username: ${USER_USERNAME:viewer}
+    user-password: ${USER_PASSWORD:viewer123}
+  demo:
+    enabled: ${MONITOR_DEMO_ENABLED:false}
+
+logging:
+  level:
+    ru.nsuem.monitor: INFO

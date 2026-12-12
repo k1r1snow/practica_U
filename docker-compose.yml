@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: service-monitor-db
+    environment:
+      POSTGRES_DB: service_monitor
+      POSTGRES_USER: monitor_user
+      POSTGRES_PASSWORD: monitor_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitor_user -d service_monitor"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  monitor-app:
+    build: .
+    container_name: service-monitor-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/service_monitor
+      DB_USERNAME: monitor_user
+      DB_PASSWORD: monitor_pass
+      JPA_DDL_AUTO: validate
+      MONITOR_CRON: "0 * * * * *"
+      MONITOR_DEMO_ENABLED: "true"
+
+volumes:
+  pgdata:
