@@ -72,8 +72,8 @@ service-monitor/
 
 1. **Клонируйте репозиторий**:
    ```bash
-   git clone <URL_РЕПОЗИТОРИЯ>
-   cd service-monitor
+   git clone https://github.com/k1r1snow/practica_U.git
+   cd practica_U
    ```
 
 2. **Создайте базу данных и пользователя в PostgreSQL**:
